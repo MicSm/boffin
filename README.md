@@ -131,6 +131,14 @@ explicit before they become an interesting afternoon.
 Boffin routes only the architectural constraints relevant to the file the agent
 is about to edit, then requires a check proportional to the change.
 
+### Where do the constraints come from?
+
+Every rule ships in this repository as readable, versioned markdown under
+[`packs/`](packs/), and the packs are GPG-signed. Nothing is hidden at install
+time: open any pack and read every rule before trusting it. At edit time Boffin
+selects which of those rules apply to the file being touched. See
+**[how ParselFire Core works](docs/engine.md)** for the routing map.
+
 ### Why does my coding agent turn small fixes into huge rewrites?
 
 You ask for a small fix; the agent comes back with a renovation. Boffin
