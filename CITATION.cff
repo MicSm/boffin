@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you reference Boffin, cite this repository."
+title: "Boffin"
+type: software
+authors:
+  - name: "MicSm"
+repository-code: "https://github.com/MicSm/boffin"
+url: "https://github.com/MicSm/boffin"
+license: MIT
+keywords:
+  - ai-coding-agents
+  - code-review
+  - agent-steering

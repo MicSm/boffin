@@ -1,22 +1,47 @@
+# Boffin
+
+**Boffin (npm: `boffinit`) is a staff-engineer control layer for AI coding
+agents: it feeds the agent the architectural constraints for the exact file it
+is editing and makes it verify the result -- [DuckDB case study](examples/before-after-cpp.md):
+a guided refactor landed at `+17 / -17` lines with 2,104 assertions passing.**
+
+You ask for a 15-line fix; the agent comes back with a 500-line renovation.
+Boffin gives the agent the architectural constraints that apply to the file it
+is about to touch, then makes it verify the result.
+
+It is not another `AGENTS.md` and not a prompt pack. Those formats usually ship
+one static instructions block for the whole repository; Boffin routes only the
+constraints relevant to the current edit. Powered by **ParselFire Core**.
+
+```sh
+npx boffinit cursor
+```
+
 <p align="center">
-  <img src="assets/boffin-hero.png" alt="Boffin reviewing an AI-generated diff before a load-bearing wall is removed" width="800">
+  <img src="assets/boffin-hero.png" alt="Boffin, a staff-engineer control layer for AI coding agents, reviewing an AI-generated diff before a load-bearing wall is removed" width="800">
 </p>
 
-<h1 align="center">Boffin</h1>
+## What Boffin is not
 
-<p align="center">
-  <a href="#cursor">Cursor</a> ·
-  <a href="#claude-code">Claude Code</a> ·
-  <a href="#codex">Codex</a> ·
-  <a href="#opencode">OpenCode</a>
-</p>
+- Not a static repo-wide rules file (`AGENTS.md`-style one block for everything)
+- Not a prompt pack or system-prompt trick
+- Not a linter or CI gate -- it acts before and after the edit
+- Not a speed tool -- the frame is review-safety
 
-<p align="center"><strong>You asked for a small fix. Your AI agent came back with a renovation.</strong></p>
+## What Boffin does
 
-<p align="center">Boffin is the brilliant, fussy technical expert who reads the diff and refuses to let your coding agent knock out a load-bearing wall.</p>
+- Selects the constraints relevant to the edit in front of the agent
+- Requires verification proportional to the change
+- Ships for Cursor, Claude Code, Codex, and OpenCode from one npm package
+- Delivers signed portable packs powered by ParselFire Core
 
-Boffin gives coding agents the relevant architectural constraints before they
-edit, then makes them verify the result. It is powered by **ParselFire Core**.
+## How it differs (honest comparison)
+
+| | Static rules file (`AGENTS.md`) | Boffin |
+|---|---|---|
+| Delivery | Usually one static block for the whole repo | Constraints routed to the current edit |
+| Verification | None required by the format | Required, proportional to the change |
+| Evidence | Usually none | Recorded case studies with numbers |
 
 ## Proof, not promises
 
@@ -98,14 +123,19 @@ state away from its owner, or turns a focused task into a tour of the codebase.
 The point is not to make the agent timid. It is to make the expensive details
 explicit before they become an interesting afternoon.
 
-## Other hosts
-
-Portable adapters cover hosts that read `AGENTS.md`, `CLAUDE.md`, workspace
-rules, or repository instructions. See
-**[host delivery and adapters](docs/engine.md#host-delivery-and-adapters)** for
-the technical map.
-
 ## FAQ
+
+### How is Boffin different from AGENTS.md?
+
+`AGENTS.md` is usually one static instructions file for the whole repository.
+Boffin routes only the architectural constraints relevant to the file the agent
+is about to edit, then requires a check proportional to the change.
+
+### Why does my coding agent turn small fixes into huge rewrites?
+
+You ask for a small fix; the agent comes back with a renovation. Boffin
+injects the load-bearing constraints for the current file before the edit and
+forces verification afterward.
 
 ### What do `lite`, `full`, and `max` change?
 
@@ -147,6 +177,13 @@ installed. Unrelated project files are left alone.
 No. It tells the agent which contracts deserve attention and requires external
 checks, but your repository's tests and review process remain authoritative.
 
+## Other hosts
+
+Portable adapters cover hosts that read `AGENTS.md`, `CLAUDE.md`, workspace
+rules, or repository instructions. See
+**[host delivery and adapters](docs/engine.md#host-delivery-and-adapters)** for
+the technical map.
+
 ## Project
 
 - Repository: <https://github.com/MicSm/boffin>
@@ -156,3 +193,7 @@ checks, but your repository's tests and review process remain authoritative.
 - Contributions: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 Boffin is available under the [MIT License](LICENSE). See [credits](CREDITS).
+
+```sh
+npx boffinit cursor
+```

@@ -1,7 +1,7 @@
 {
   "name": "boffinit",
-  "version": "0.3.1",
-  "description": "Installer and shared delivery assets for Boffin on Cursor and OpenCode; routed architectural guardrails for AI coding agents",
+  "version": "0.3.2",
+  "description": "Boffin: staff-engineer layer for AI coding agents. Routes per-edit architectural constraints and requires verification. Not a static AGENTS.md. Install: npx boffinit cursor",
   "license": "MIT",
   "author": {
     "name": "MicSm",
@@ -24,8 +24,11 @@
     "codex",
     "ai-coding-agent",
     "guardrails",
-    "architecture",
-    "code-review"
+    "code-review",
+    "agent-steering",
+    "review-safe",
+    "code-quality",
+    "refactor-safety"
   ],
   "type": "commonjs",
   "main": "lib/installer.js",
