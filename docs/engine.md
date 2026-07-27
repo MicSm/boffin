@@ -7,6 +7,16 @@ technical engine underneath it.
 This page describes the engine surface for engineers who want to audit the
 mechanism rather than take the README's word for it.
 
+## An LLM attention router
+
+If this layer needs a category name, that is the honest one. A model's
+attention is a finite budget: when too many instructions compete for it,
+weight spreads and the load-bearing constraint loses to noise. ParselFire Core
+treats that as a routing problem. For the operation in front of the agent —
+reading a file or editing one — it routes the few load-bearing constraints
+into the model's attention and requires verification proportional to the
+change. Not a bigger prompt: a smaller, targeted one.
+
 ## The routed pack model
 
 ParselFire Core stores architectural guidance in small pack families instead of
