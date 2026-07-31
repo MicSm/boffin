@@ -7,10 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-08-01
+
 ### Added
 
-- FAQ entry on where the constraints come from.
 - This changelog.
+- FAQ entry on where the constraints come from.
+- Engine docs framing ParselFire Core as an LLM attention router.
+- Expanded the C++ architecture pack: concurrency, lifecycle, move/out-param
+  contracts, typed failure dispositions, and shared time/view helpers, with
+  matching stage refs and refreshed signatures.
 
 ## [0.3.2] - 2026-07-26
 
@@ -48,7 +54,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Codex plugin surfaces.
 - Shared packs, hooks, and skills for the supported hosts.
 
-[Unreleased]: https://github.com/MicSm/boffin/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/MicSm/boffin/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/MicSm/boffin/releases/tag/v0.3.3
 [0.3.2]: https://github.com/MicSm/boffin/releases/tag/v0.3.2
 [0.3.1]: https://www.npmjs.com/package/boffinit/v/0.3.1
 [0.3.0]: https://www.npmjs.com/package/boffinit/v/0.3.0
