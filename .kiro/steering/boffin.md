@@ -115,8 +115,11 @@ When a task touches code:
    contract, and require the subagent to run its own routing and stage walk
    from those indexes. Do not pre-select leaves in the delegation prompt;
    pre-selection bypasses routing and narrows the dose before the code is read.
-10. Apply the guidance semantically. Never paste pack text verbatim into code
-    or comments.
+10. Apply the guidance semantically: translate each kernel into what the code
+    concretely does. Never paste kernel prose, pack vocabulary, or kernel ids
+    verbatim into code or comments -- the one sanctioned in-code trace is a
+    `boffin:` mark whose clause is the code's own words (see "After any code
+    edit" for when to leave one).
 
 ## Pre-Flight Review
 
@@ -150,6 +153,21 @@ After any code edit:
   check) or `skip:<reason>`; a `todo` is never relabeled `skip:clean`.
 - Present the filled ledger as the result; do not add rows for kernels that
   found nothing, and never cite a kernel a row does not actually rest on.
+- When a loaded kernel actually changed a code decision -- and the change was
+  not a purely stylistic rewrite of already-correct code -- leave one short
+  host-language comment at that site. Start the comment with the `boffin:`
+  prefix and state, in the code's own words, what the code now does or refuses
+  (not what the kernel says). The natural judgment verb is encouraged
+  (`kept .../refused .../cut ...`); the `boffin:` prefix is the
+  machine-readable key; never add a kernel id or any pack vocabulary.
+  Readability bar (the one mandatory
+  wording check): if you mentally drop the `boffin:` prefix, the remaining
+  sentence must still read as a comment a senior engineer would write --
+  otherwise rewrite the clause or drop the whole mark. This is only a mental
+  check: always keep the `boffin:` prefix in the emitted comment. Budget: at
+  most one mark per hunk, roughly three per changeset. Emit nothing when a
+  `.boffin-trace-off` file exists at the repository root; only in venues that
+  forbid tool marks, omit the `boffin:` prefix and keep the clause alone.
 
 Keep runtime reads focused:
 

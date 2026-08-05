@@ -102,4 +102,5 @@ After loading leaves:
 - The 3-5 entry budget is the dose you materially apply in a focused coding change; it is not a cap on the stage-walk. Always walk every loaded stage first, then settle on the 3-5 entries you act on. In review mode, cite every stage where a real finding exists rather than truncating to 3-5.
 - Use stage order, not signal strength, to decide which loaded entries get checked first.
 - Reference guidance by `pack/scope`; use namespaced ids only when compact pairing helps.
-- Never paste pack text verbatim into code or comments.
+- Apply guidance semantically; never paste kernel prose, pack vocabulary, or kernel ids verbatim into code or comments.
+- When a loaded kernel actually changed a code decision (not a stylistic rewrite of already-correct code), leave one `boffin:` comment-trace mark at that site as described in the post-change audit rule: keep the `boffin:` prefix (the machine-readable key), write the clause in the code's own words with no kernel id, favor the judgment verb (kept/refused/cut), and emit nothing when `.boffin-trace-off` exists at the repo root.

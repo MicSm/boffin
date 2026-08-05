@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Comment-trace norm: when a loaded kernel changes a code decision, agents leave
+  a short `boffin:` mark in the host comment syntax stating, in the code's own
+  words, what the code now does or refuses. The `boffin:` prefix is the
+  machine-readable key; the judgment verb (`kept` / `refused` / `cut`) is
+  encouraged as a classification hint for a later harvest pass; the mark
+  carries no kernel id -- ids stay in the audit ledger, not the diff, because
+  mid-tier models proved unreliable at inline id attribution and a wrong id is
+  worse than none. Readability bar: read without the `boffin:`
+  prefix the clause must still stand as a competent senior-engineer comment (the
+  prefix itself always stays in the code); a purely stylistic rewrite of
+  already-correct code earns no mark. Hard off-switch: `.boffin-trace-off` at the
+  repository root. Documented in `AGENTS.md`, Cursor always-on rules, and FAQ.
+
 ## [0.3.3] - 2026-08-01
 
 ### Added

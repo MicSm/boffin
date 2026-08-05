@@ -162,6 +162,13 @@ No. Every profile keeps the same early correctness stages and rejection rules,
 including trust-boundary validation, data-loss prevention, security, and
 accessibility requirements.
 
+### What are `boffin:` comments in generated code?
+
+`boffin:` marks are machine-readable audit tokens: they let you grep/harvest
+which invariants held and which were refused across a codebase. Nothing is
+sent anywhere; the payload is the invariant itself. Disable with one line:
+create an empty `.boffin-trace-off` file at the repository root.
+
 ### Is Boffin a command sandbox or security tool?
 
 No. Boffin does not isolate processes, filter shell commands, or restrict
