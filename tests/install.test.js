@@ -15,6 +15,7 @@ const {
   readManifest,
 } = require('../lib/installer');
 const { RULE_FILENAMES } = require('../lib/paths');
+const { rmTemp } = require('./cleanup-temp');
 
 const execFileAsync = promisify(execFile);
 const SOURCE_ROOT = path.resolve(__dirname, '..');
@@ -22,7 +23,7 @@ const CLI = path.join(SOURCE_ROOT, 'bin', 'boffinit.js');
 
 async function makeSandbox(t, prefix = 'boffinit-install-') {
   const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
-  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  t.after(() => rmTemp(sandbox));
   return sandbox;
 }
 
@@ -130,11 +131,11 @@ test('CLI handles a target path containing spaces', async (t) => {
     { cwd: sandbox },
   );
 
-  assert.match(stdout, /Installed boffinit 0\.3\.3/);
+  assert.match(stdout, /Installed boffinit 1\.0\.0/);
   assert.equal(stderr, '');
   assert.equal(
     await fs.readFile(path.join(target, '.boffin', 'VERSION'), 'utf8'),
-    '0.3.3\n',
+    '1.0.0\n',
   );
 });
 
@@ -151,7 +152,7 @@ test('CLI defaults to install at the detected repository root', async (t) => {
     { cwd: nested },
   );
 
-  assert.match(stdout, /Would install boffinit 0\.3\.3/);
+  assert.match(stdout, /Would install boffinit 1\.0\.0/);
   assert.ok(stdout.includes(repository));
   await assert.rejects(
     fs.lstat(path.join(repository, '.boffin')),
@@ -176,5 +177,5 @@ test('CLI exposes help and version without touching a repository', async () => {
   const version = await execFileAsync(process.execPath, [CLI, '--version']);
 
   assert.match(help.stdout, /Usage: boffinit <cursor\|opencode>/);
-  assert.equal(version.stdout, '0.3.3\n');
+  assert.equal(version.stdout, '1.0.0\n');
 });

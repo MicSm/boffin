@@ -13,10 +13,11 @@ const {
   validateManagedPath,
   validateOpenCodeManagedPath,
 } = require('../lib/paths');
+const { rmTemp } = require('./cleanup-temp');
 
 async function makeSandbox(t) {
   const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), 'boffinit-paths-'));
-  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  t.after(() => rmTemp(sandbox));
   return sandbox;
 }
 

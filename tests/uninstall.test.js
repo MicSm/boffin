@@ -14,6 +14,7 @@ const {
   uninstall,
 } = require('../lib/installer');
 const { RULE_FILENAMES } = require('../lib/paths');
+const { rmTemp } = require('./cleanup-temp');
 
 const execFileAsync = promisify(execFile);
 const SOURCE_ROOT = path.resolve(__dirname, '..');
@@ -21,7 +22,7 @@ const CLI = path.join(SOURCE_ROOT, 'bin', 'boffinit.js');
 
 async function makeSandbox(t) {
   const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), 'boffinit-uninstall-'));
-  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  t.after(() => rmTemp(sandbox));
   return sandbox;
 }
 
@@ -103,7 +104,7 @@ test('uninstall dry-run leaves every managed file in place', async (t) => {
     ),
     manifestBefore,
   );
-  assert.equal((await readManifest(target)).version, '0.3.3');
+  assert.equal((await readManifest(target)).version, '1.0.0');
 
   await uninstall({ target });
   await assert.rejects(fs.lstat(path.join(target, '.boffin')), { code: 'ENOENT' });
@@ -142,6 +143,6 @@ test('uninstall rejects an unsafe manifest before removing files', async (t) => 
   assert.equal(await fs.readFile(importantFile, 'utf8'), 'keep');
   assert.equal(
     await fs.readFile(path.join(target, '.boffin', 'VERSION'), 'utf8'),
-    '0.3.3\n',
+    '1.0.0\n',
   );
 });

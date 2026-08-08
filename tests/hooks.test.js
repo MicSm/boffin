@@ -26,6 +26,8 @@ const {
   loadCanonicalContract,
 } = require('../hooks/boffin-instructions');
 
+const { rmTempSync } = require('./cleanup-temp');
+
 const ROOT = path.resolve(__dirname, '..');
 const HOOKS = path.join(ROOT, 'hooks');
 const PLUGIN_ENV_KEYS = [
@@ -37,7 +39,7 @@ const PLUGIN_ENV_KEYS = [
 
 function makeTemp(t, prefix = 'boffin-hooks-') {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  t.after(() => rmTempSync(directory));
   return directory;
 }
 

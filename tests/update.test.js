@@ -12,12 +12,14 @@ const {
   update,
 } = require('../lib/installer');
 
+const { rmTemp } = require('./cleanup-temp');
+
 const SOURCE_ROOT = path.resolve(__dirname, '..');
 const OLD_INSTALLED_AT = '2025-12-01T10:00:00.000Z';
 
 async function makeSandbox(t) {
   const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), 'boffinit-update-'));
-  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  t.after(() => rmTemp(sandbox));
   return sandbox;
 }
 
@@ -97,12 +99,12 @@ test('update migrates an older version fixture and preserves unknown pack files'
   );
   assert.equal(
     await fs.readFile(path.join(target, '.boffin', 'VERSION'), 'utf8'),
-    '0.3.3\n',
+    '1.0.0\n',
   );
 
   const manifest = await readManifest(target);
   assert.equal(manifest.schemaVersion, 1);
-  assert.equal(manifest.version, '0.3.3');
+  assert.equal(manifest.version, '1.0.0');
   assert.equal(manifest.installedAt, OLD_INSTALLED_AT);
   assert.ok(!manifest.managedFiles.includes(
     '.boffin/packs/legacy/removed.urf.md',

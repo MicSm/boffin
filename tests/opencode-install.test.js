@@ -19,6 +19,7 @@ const {
   updateOpenCode,
 } = require('../lib/installer');
 const { JSONC_SKIP_NOTE } = require('../lib/opencode-templates');
+const { rmTemp } = require('./cleanup-temp');
 
 const execFileAsync = promisify(execFile);
 const SOURCE_ROOT = path.resolve(__dirname, '..');
@@ -26,7 +27,7 @@ const CLI = path.join(SOURCE_ROOT, 'bin', 'boffinit.js');
 
 async function makeSandbox(t, prefix = 'boffinit-opencode-') {
   const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
-  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  t.after(() => rmTemp(sandbox));
   return sandbox;
 }
 
@@ -375,7 +376,7 @@ test('CLI installs opencode and documents both hosts', async (t) => {
   );
 
   assert.equal(stderr, '');
-  assert.match(stdout, /Installed boffinit 0\.3\.3/);
+  assert.match(stdout, /Installed boffinit 1\.0\.0/);
   await fs.lstat(path.join(target, '.opencode', 'skills', 'boffin', 'SKILL.md'));
 
   const help = await execFileAsync(process.execPath, [CLI, '--help']);
