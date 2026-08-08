@@ -1,6 +1,6 @@
 {
   "name": "boffinit",
-  "version": "0.3.3",
+  "version": "1.0.0",
   "description": "Boffin: staff-engineer layer for AI coding agents. Routes per-edit architectural constraints and requires verification. Not a static AGENTS.md. Install: npx boffinit cursor",
   "license": "MIT",
   "author": {

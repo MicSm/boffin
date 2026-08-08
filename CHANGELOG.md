@@ -7,20 +7,29 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-08-08
+
+First major release. The headline is the `boffin:` comment-trace: when a loaded
+kernel changes a code decision, agents leave a short mark in the host comment
+syntax so reviewers can see -- in the diff itself -- what was kept, refused, or
+cut. That is the product surface people notice; the rest of the release is the
+routing contract that makes those marks honest.
+
 ### Added
 
-- Comment-trace norm: when a loaded kernel changes a code decision, agents leave
-  a short `boffin:` mark in the host comment syntax stating, in the code's own
-  words, what the code now does or refuses. The `boffin:` prefix is the
-  machine-readable key; the judgment verb (`kept` / `refused` / `cut`) is
-  encouraged as a classification hint for a later harvest pass; the mark
-  carries no kernel id -- ids stay in the audit ledger, not the diff, because
-  mid-tier models proved unreliable at inline id attribution and a wrong id is
-  worse than none. Readability bar: read without the `boffin:`
-  prefix the clause must still stand as a competent senior-engineer comment (the
-  prefix itself always stays in the code); a purely stylistic rewrite of
-  already-correct code earns no mark. Hard off-switch: `.boffin-trace-off` at the
-  repository root. Documented in `AGENTS.md`, Cursor always-on rules, and FAQ.
+- Comment-trace norm (`boffin:` marks): the mark states, in the code's own words,
+  what the code now does or refuses. The `boffin:` prefix is the machine-readable
+  key (grep/harvest); the judgment verb (`kept` / `refused` / `cut`) is
+  encouraged as a classification hint for a later harvest pass. No kernel id in
+  the diff -- ids stay in the audit ledger, because mid-tier models proved
+  unreliable at inline id attribution and a wrong id is worse than none.
+  Readability bar: without the `boffin:` prefix the clause must still stand as a
+  competent senior-engineer comment (the prefix itself always stays in the
+  code). A purely stylistic rewrite of already-correct code earns no mark.
+  Budget: about one mark per hunk, roughly three per changeset. Hard off-switch:
+  create an empty `.boffin-trace-off` at the repository root. Wired through
+  `AGENTS.md`, Cursor always-on rules, and the host adapters; FAQ entry explains
+  the marks and the one-line disable.
 
 ## [0.3.3] - 2026-08-01
 
@@ -69,7 +78,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Codex plugin surfaces.
 - Shared packs, hooks, and skills for the supported hosts.
 
-[Unreleased]: https://github.com/MicSm/boffin/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/MicSm/boffin/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/MicSm/boffin/releases/tag/v1.0.0
 [0.3.3]: https://github.com/MicSm/boffin/releases/tag/v0.3.3
 [0.3.2]: https://github.com/MicSm/boffin/releases/tag/v0.3.2
 [0.3.1]: https://www.npmjs.com/package/boffinit/v/0.3.1
