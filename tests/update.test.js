@@ -12,12 +12,14 @@ const {
   update,
 } = require('../lib/installer');
 
+const { rmTemp } = require('./cleanup-temp');
+
 const SOURCE_ROOT = path.resolve(__dirname, '..');
 const OLD_INSTALLED_AT = '2025-12-01T10:00:00.000Z';
 
 async function makeSandbox(t) {
   const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), 'boffinit-update-'));
-  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  t.after(() => rmTemp(sandbox));
   return sandbox;
 }
 

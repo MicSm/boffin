@@ -15,6 +15,7 @@ const {
   readManifest,
 } = require('../lib/installer');
 const { RULE_FILENAMES } = require('../lib/paths');
+const { rmTemp } = require('./cleanup-temp');
 
 const execFileAsync = promisify(execFile);
 const SOURCE_ROOT = path.resolve(__dirname, '..');
@@ -22,7 +23,7 @@ const CLI = path.join(SOURCE_ROOT, 'bin', 'boffinit.js');
 
 async function makeSandbox(t, prefix = 'boffinit-install-') {
   const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
-  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  t.after(() => rmTemp(sandbox));
   return sandbox;
 }
 
