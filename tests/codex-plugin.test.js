@@ -6,6 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const ROOT = path.resolve(__dirname, '..');
+const VERSION = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
 
 function resolvePluginAsset(relativePath) {
   assert.match(relativePath, /^\.\//);
@@ -20,7 +21,7 @@ test('Codex manifest resolves shared assets and conservative metadata', () => {
   );
 
   assert.equal(manifest.name, 'boffin');
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(manifest.version, VERSION);
   assert.equal(manifest.repository, 'https://github.com/MicSm/boffin');
   assert.equal(manifest.homepage, 'https://github.com/MicSm/boffin');
   assert.equal(manifest.license, 'MIT');

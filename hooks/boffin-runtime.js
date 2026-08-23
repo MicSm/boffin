@@ -7,6 +7,8 @@ const {
   DEFAULT_PROFILE,
   getPluginDataDir,
   normalizeProfile,
+  resolveProfile,
+  stripBom,
 } = require('./boffin-config');
 
 const STATE_FILE = '.boffin-active';
@@ -26,14 +28,15 @@ function readProfile(options = {}) {
   try {
     const stat = fs.statSync(statePath);
     if (!stat.isFile() || stat.size > MAX_STATE_BYTES) return DEFAULT_PROFILE;
-    const value = fs.readFileSync(statePath, 'utf8').replace(/^\uFEFF/, '');
-    return normalizeProfile(value) || DEFAULT_PROFILE;
+    const value = stripBom(fs.readFileSync(statePath, 'utf8'));
+    return resolveProfile(value);
   } catch (_) {
     return DEFAULT_PROFILE;
   }
 }
 
 function setProfile(value, options = {}) {
+  // boffin: reject an unknown profile here instead of defaulting it, so a bad write can't pass as a real choice.
   const profile = normalizeProfile(value);
   if (!profile) return null;
 
@@ -72,7 +75,7 @@ function detectHost(env = process.env) {
 }
 
 function formatHookOutput(event, profile, context, options = {}) {
-  const activeProfile = normalizeProfile(profile) || DEFAULT_PROFILE;
+  const activeProfile = resolveProfile(profile);
   const additionalContext = typeof context === 'string' ? context : String(context || '');
   const hookSpecificOutput = {
     hookEventName: event,
@@ -108,7 +111,7 @@ function writeHookOutput(event, profile, context, options = {}) {
 function parseHookInput(value) {
   if (typeof value !== 'string') return {};
   try {
-    const parsed = JSON.parse(value.replace(/^\uFEFF/, ''));
+    const parsed = JSON.parse(stripBom(value));
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
       ? parsed
       : {};

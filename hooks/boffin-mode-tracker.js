@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-const { parseProfileCommand } = require('./boffin-config');
+const { PROFILES, parseProfileCommand } = require('./boffin-config');
 const { buildInstructions } = require('./boffin-instructions');
 const {
   readProfile,
@@ -17,7 +17,7 @@ runHook((input) => {
   if (command.kind === 'report') {
     const profile = readProfile();
     const context = [
-      `Boffin profile active: ${profile}. Available profiles: lite, full, max.`,
+      `Boffin profile active: ${profile}. Available profiles: ${PROFILES.join(', ')}.`,
       '',
       buildInstructions(profile),
     ].join('\n');

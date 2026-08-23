@@ -376,7 +376,7 @@ test('CLI installs opencode and documents both hosts', async (t) => {
   );
 
   assert.equal(stderr, '');
-  assert.match(stdout, /Installed boffinit 1\.0\.0/);
+  assert.ok(stdout.includes(`Installed boffinit ${PACKAGE_VERSION}`), stdout);
   await fs.lstat(path.join(target, '.opencode', 'skills', 'boffin', 'SKILL.md'));
 
   const help = await execFileAsync(process.execPath, [CLI, '--help']);

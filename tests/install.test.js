@@ -131,11 +131,11 @@ test('CLI handles a target path containing spaces', async (t) => {
     { cwd: sandbox },
   );
 
-  assert.match(stdout, /Installed boffinit 1\.0\.0/);
+  assert.ok(stdout.includes(`Installed boffinit ${PACKAGE_VERSION}`), stdout);
   assert.equal(stderr, '');
   assert.equal(
     await fs.readFile(path.join(target, '.boffin', 'VERSION'), 'utf8'),
-    '1.0.0\n',
+    `${PACKAGE_VERSION}\n`,
   );
 });
 
@@ -152,7 +152,7 @@ test('CLI defaults to install at the detected repository root', async (t) => {
     { cwd: nested },
   );
 
-  assert.match(stdout, /Would install boffinit 1\.0\.0/);
+  assert.ok(stdout.includes(`Would install boffinit ${PACKAGE_VERSION}`), stdout);
   assert.ok(stdout.includes(repository));
   await assert.rejects(
     fs.lstat(path.join(repository, '.boffin')),
@@ -177,5 +177,5 @@ test('CLI exposes help and version without touching a repository', async () => {
   const version = await execFileAsync(process.execPath, [CLI, '--version']);
 
   assert.match(help.stdout, /Usage: boffinit <cursor\|opencode>/);
-  assert.equal(version.stdout, '1.0.0\n');
+  assert.equal(version.stdout, `${PACKAGE_VERSION}\n`);
 });

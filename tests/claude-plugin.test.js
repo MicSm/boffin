@@ -6,6 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const ROOT = path.resolve(__dirname, '..');
+const VERSION = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
 
 function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), 'utf8'));
@@ -25,7 +26,7 @@ test('Claude manifest discovers the shared skills and hooks', () => {
   const manifest = readJson('.claude-plugin/plugin.json');
   assert.equal(manifest.name, 'boffin');
   assert.equal(manifest.displayName, 'Boffin');
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(manifest.version, VERSION);
   assert.equal(manifest.repository, 'https://github.com/MicSm/boffin');
   assert.equal(manifest.license, 'MIT');
 
@@ -45,7 +46,7 @@ test('Claude marketplace exposes Boffin from the repository root', () => {
 
   const plugin = marketplace.plugins[0];
   assert.equal(plugin.name, 'boffin');
-  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.version, VERSION);
   assert.equal(plugin.source, './');
   assert.equal(plugin.category, 'productivity');
   assert.equal(resolvePluginAsset(plugin.source), ROOT);

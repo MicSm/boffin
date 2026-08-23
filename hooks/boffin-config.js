@@ -6,7 +6,15 @@ const path = require('node:path');
 const DEFAULT_PROFILE = 'full';
 const PROFILES = Object.freeze(['lite', 'full', 'max']);
 const PROFILE_SET = new Set(PROFILES);
-const PROFILE_COMMAND = /^\/(?:boffin|boffin:boffin)(?:[ \t]+(lite|full|max))?$/i;
+// boffin: kept the separator as space or tab; String.raw holds the `\t` so a later extra slash cannot also match the letter t.
+const PROFILE_COMMAND = new RegExp(
+  String.raw`^/(?:boffin|boffin:boffin)(?:[ \t]+(${PROFILES.join('|')}))?$`,
+  'i',
+);
+
+function stripBom(value) {
+  return typeof value === 'string' ? value.replace(/^\uFEFF/, '') : value;
+}
 
 function normalizeProfile(value) {
   if (typeof value !== 'string') return null;
@@ -14,9 +22,13 @@ function normalizeProfile(value) {
   return PROFILE_SET.has(profile) ? profile : null;
 }
 
+function resolveProfile(value) {
+  return normalizeProfile(value) || DEFAULT_PROFILE;
+}
+
 function parseProfileCommand(value) {
   if (typeof value !== 'string') return null;
-  const command = value.replace(/^\uFEFF/, '').trim();
+  const command = stripBom(value).trim();
   const match = PROFILE_COMMAND.exec(command);
   if (!match) return null;
 
@@ -73,4 +85,6 @@ module.exports = {
   getPluginRoot,
   normalizeProfile,
   parseProfileCommand,
+  resolveProfile,
+  stripBom,
 };

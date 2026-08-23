@@ -3,9 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  DEFAULT_PROFILE,
   getPluginRoot,
-  normalizeProfile,
+  resolveProfile,
+  stripBom,
 } = require('./boffin-config');
 
 const PROFILE_OVERLAYS = Object.freeze({
@@ -16,13 +16,13 @@ const PROFILE_OVERLAYS = Object.freeze({
 
 function loadCanonicalContract(pluginRoot = getPluginRoot()) {
   const contractPath = path.join(pluginRoot, 'AGENTS.md');
-  const contract = fs.readFileSync(contractPath, 'utf8').replace(/^\uFEFF/, '');
+  const contract = stripBom(fs.readFileSync(contractPath, 'utf8'));
   if (!contract) throw new Error(`Empty canonical contract: ${contractPath}`);
   return contract;
 }
 
 function buildInstructions(profile, options = {}) {
-  const activeProfile = normalizeProfile(profile) || DEFAULT_PROFILE;
+  const activeProfile = resolveProfile(profile);
   const pluginRoot = options.pluginRoot || getPluginRoot(options);
   const canonicalContract = loadCanonicalContract(pluginRoot);
   const overlay = PROFILE_OVERLAYS[activeProfile];
@@ -43,6 +43,5 @@ function buildInstructions(profile, options = {}) {
 module.exports = {
   PROFILE_OVERLAYS,
   buildInstructions,
-  getBoffinInstructions: buildInstructions,
   loadCanonicalContract,
 };
