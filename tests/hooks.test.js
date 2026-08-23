@@ -77,12 +77,15 @@ test('profiles normalize without an off state and commands match exactly', () =>
 
   assert.deepEqual(parseProfileCommand('/boffin'), { kind: 'report' });
   assert.deepEqual(parseProfileCommand('/boffin lite'), { kind: 'set', profile: 'lite' });
+  assert.deepEqual(parseProfileCommand('/boffin\tlite'), { kind: 'set', profile: 'lite' });
   assert.deepEqual(parseProfileCommand('/BOFFIN MAX'), { kind: 'set', profile: 'max' });
   assert.deepEqual(parseProfileCommand('/boffin:boffin full'), { kind: 'set', profile: 'full' });
 
   for (const text of [
     '/boffin off',
     '/boffin max now',
+    '/boffintlite',
+    '/boffin\\tlite',
     '/boffin-review',
     '@boffin lite',
     'please use /boffin max',

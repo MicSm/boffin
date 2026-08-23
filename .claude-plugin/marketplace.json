@@ -10,7 +10,7 @@
       "displayName": "Boffin",
       "source": "./",
       "description": "Strict, routed architectural guardrails for AI coding agents, powered by ParselFire Core.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "MicSm"
       },

@@ -9,6 +9,7 @@ const test = require('node:test');
 const { promisify } = require('node:util');
 
 const {
+  PACKAGE_VERSION,
   install,
   readManifest,
   uninstall,
@@ -104,7 +105,7 @@ test('uninstall dry-run leaves every managed file in place', async (t) => {
     ),
     manifestBefore,
   );
-  assert.equal((await readManifest(target)).version, '1.0.0');
+  assert.equal((await readManifest(target)).version, PACKAGE_VERSION);
 
   await uninstall({ target });
   await assert.rejects(fs.lstat(path.join(target, '.boffin')), { code: 'ENOENT' });
@@ -143,6 +144,6 @@ test('uninstall rejects an unsafe manifest before removing files', async (t) => 
   assert.equal(await fs.readFile(importantFile, 'utf8'), 'keep');
   assert.equal(
     await fs.readFile(path.join(target, '.boffin', 'VERSION'), 'utf8'),
-    '1.0.0\n',
+    `${PACKAGE_VERSION}\n`,
   );
 });

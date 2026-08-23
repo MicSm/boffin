@@ -27,9 +27,12 @@ test('package metadata exposes the frozen dependency-free CLI contract', async (
   const packageJson = JSON.parse(
     await fs.readFile(path.join(PACKAGE_ROOT, 'package.json'), 'utf8'),
   );
+  const expectedVersion = (
+    await fs.readFile(path.join(PACKAGE_ROOT, 'VERSION'), 'utf8')
+  ).trim();
 
   assert.equal(packageJson.name, 'boffinit');
-  assert.equal(packageJson.version, '1.0.0');
+  assert.equal(packageJson.version, expectedVersion);
   assert.equal(packageJson.type, 'commonjs');
   assert.equal(packageJson.engines.node, '>=18');
   assert.deepEqual(packageJson.bin, { boffinit: 'bin/boffinit.js' });

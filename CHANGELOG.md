@@ -7,6 +7,28 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-08-23
+
+Patch release. The 1.0.0 routing contract is unchanged; this tightens the
+hook runtime and the pre-release adapter gate so that contract cannot drift
+across hosts without a failing check.
+
+### Added
+
+- `scripts/check_adapter_copies.py` now also gates the Cursor rule
+  decomposition against `AGENTS.md`, and the OpenCode skill/command templates
+  against `skills/`. Both checks compare shared invariant wording, not bytes,
+  so the intended host-specific structure can stay while a load-bearing edit
+  must land in both surfaces together.
+
+### Changed
+
+- Plugin hooks share one BOM strip and one profile fallback. `/boffin` still
+  accepts a space or a tab before `lite`, `full`, or `max`, and those names
+  come from the single `PROFILES` list.
+- Installer and plugin tests follow `VERSION` / `package.json` instead of a
+  hardcoded `1.0.0`.
+
 ## [1.0.0] - 2026-08-08
 
 First major release. The headline is the `boffin:` comment-trace: when a loaded
@@ -78,7 +100,8 @@ routing contract that makes those marks honest.
 - Codex plugin surfaces.
 - Shared packs, hooks, and skills for the supported hosts.
 
-[Unreleased]: https://github.com/MicSm/boffin/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/MicSm/boffin/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/MicSm/boffin/releases/tag/v1.0.1
 [1.0.0]: https://github.com/MicSm/boffin/releases/tag/v1.0.0
 [0.3.3]: https://github.com/MicSm/boffin/releases/tag/v0.3.3
 [0.3.2]: https://github.com/MicSm/boffin/releases/tag/v0.3.2
