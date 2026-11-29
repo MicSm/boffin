@@ -9,7 +9,8 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/boffin-activate.js\"",
             "commandWindows": "if (Get-Command node -ErrorAction SilentlyContinue) { node \"$env:CLAUDE_PLUGIN_ROOT\\hooks\\boffin-activate.js\" }",
             "timeout": 5,
-            "statusMessage": "Loading Boffin context..."
+            "statusMessage": "Loading Boffin context...",
+            "additionalContextLimit": 6000
           }
         ]
       }
@@ -22,7 +23,8 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/boffin-mode-tracker.js\"",
             "commandWindows": "if (Get-Command node -ErrorAction SilentlyContinue) { node \"$env:CLAUDE_PLUGIN_ROOT\\hooks\\boffin-mode-tracker.js\" }",
             "timeout": 5,
-            "statusMessage": "Checking Boffin profile..."
+            "statusMessage": "Checking Boffin profile...",
+            "additionalContextLimit": 6000
           }
         ]
       }
@@ -35,7 +37,8 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/boffin-subagent.js\"",
             "commandWindows": "if (Get-Command node -ErrorAction SilentlyContinue) { node \"$env:CLAUDE_PLUGIN_ROOT\\hooks\\boffin-subagent.js\" }",
             "timeout": 5,
-            "statusMessage": "Loading Boffin context..."
+            "statusMessage": "Loading Boffin context...",
+            "additionalContextLimit": 6000
           }
         ]
       }

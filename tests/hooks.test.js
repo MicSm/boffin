@@ -21,6 +21,7 @@ const {
   setProfile,
 } = require('../hooks/boffin-runtime');
 const {
+  CLAUDE_HOOK_CONTEXT_BUDGET,
   PROFILE_OVERLAYS,
   buildInstructions,
   loadCanonicalContract,
@@ -205,11 +206,109 @@ test('all profiles retain the early-stage and safety invariants', () => {
   ];
 
   for (const profile of PROFILES) {
-    const instructions = buildInstructions(profile, { pluginRoot: ROOT });
+    const instructions = buildInstructions(profile, {
+      pluginRoot: ROOT,
+      env: { PLUGIN_ROOT: ROOT },
+    });
     assert.ok(instructions.endsWith(canonical));
     assert.ok(instructions.includes(`Boffin install root: ${ROOT}`));
     for (const invariant of required) {
       assert.ok(instructions.includes(invariant), `${profile}: ${invariant}`);
+    }
+  }
+});
+
+// Claude Code replaces hook context above this length with a file path and a
+// 2,000-character preview; nothing Boffin sends there may exceed it.
+const CLAUDE_HOOK_CONTEXT_LIMIT = 10000;
+
+test('Claude gets a notice that names the contract file instead of a cut contract', () => {
+  const canonical = fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8');
+  assert.ok(
+    canonical.length > CLAUDE_HOOK_CONTEXT_LIMIT,
+    'this test needs a contract that does not fit the Claude hook limit',
+  );
+
+  for (const profile of PROFILES) {
+    const notice = buildInstructions(profile, {
+      pluginRoot: ROOT,
+      env: { CLAUDE_PLUGIN_ROOT: ROOT },
+    });
+    assert.ok(notice.length <= CLAUDE_HOOK_CONTEXT_BUDGET, `${profile}: ${notice.length}`);
+    assert.ok(CLAUDE_HOOK_CONTEXT_BUDGET < CLAUDE_HOOK_CONTEXT_LIMIT);
+    assert.match(notice, new RegExp(`^BOFFIN ACTIVE — profile: ${profile}`));
+    assert.ok(notice.includes(PROFILE_OVERLAYS[profile]));
+    assert.ok(notice.includes('It does not weaken S00-S03, EXCLUDES, trust-boundary validation'));
+    assert.ok(notice.includes(`Boffin install root: ${ROOT}`));
+    assert.ok(notice.includes('Resolve every such packs/ path'));
+    assert.ok(notice.includes(
+      `Canonical Boffin contract (authoritative; apply in full): ${path.join(ROOT, 'AGENTS.md')}`,
+    ));
+    assert.match(notice, /Read that file completely before any coding/);
+    assert.match(notice, /This notice is not the contract/);
+    assert.ok(!notice.includes('## Stage Pipeline'), 'the notice must not carry part of the contract');
+  }
+});
+
+test('a contract that fits the Claude limit is still sent inline', (t) => {
+  const canonical = '# Short Boffin Contract\nS00 S01 S02 S03\nEXCLUDES\n';
+  const pluginRoot = makeRelocatedPlugin(t, canonical);
+
+  const instructions = buildInstructions('full', {
+    env: { CLAUDE_PLUGIN_ROOT: pluginRoot },
+  });
+  assert.ok(instructions.endsWith(canonical));
+  assert.ok(!instructions.includes('too long to pass through this hook'));
+});
+
+test('every Claude hook stays within the hook context limit', (t) => {
+  const pluginRoot = makeRelocatedPlugin(t);
+  const claudeEnv = {
+    CLAUDE_PLUGIN_ROOT: pluginRoot,
+    CLAUDE_PLUGIN_DATA: path.join(makeTemp(t), 'claude-data'),
+  };
+  const contractFile = path.join(pluginRoot, 'AGENTS.md');
+
+  let result = runHook('boffin-activate.js', claudeEnv, JSON.stringify({ source: 'startup' }));
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.stdout.length <= CLAUDE_HOOK_CONTEXT_LIMIT, `activate: ${result.stdout.length}`);
+  assert.ok(result.stdout.includes(contractFile));
+
+  result = runHook('boffin-subagent.js', claudeEnv, JSON.stringify({ agent_type: 'Explore' }));
+  assert.equal(result.status, 0, result.stderr);
+  const subagentContext = JSON.parse(result.stdout).hookSpecificOutput.additionalContext;
+  assert.ok(subagentContext.length <= CLAUDE_HOOK_CONTEXT_LIMIT, `subagent: ${subagentContext.length}`);
+  assert.ok(subagentContext.includes(contractFile));
+
+  result = runHook('boffin-mode-tracker.js', claudeEnv, JSON.stringify({ prompt: '/boffin max' }));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^Boffin profile changed to max\./);
+  assert.ok(result.stdout.length <= CLAUDE_HOOK_CONTEXT_LIMIT, `mode tracker: ${result.stdout.length}`);
+  assert.ok(result.stdout.includes(contractFile));
+});
+
+test('the Codex context limit covers the inline contract', (t) => {
+  const pluginRoot = makeRelocatedPlugin(t);
+  const longest = Math.max(...PROFILES.map((profile) => buildInstructions(profile, {
+    env: { PLUGIN_ROOT: pluginRoot },
+  }).length));
+  // Codex counts additionalContextLimit in approximate tokens. Three characters
+  // per token is a cautious reading for this text; the extra 200 characters
+  // cover the line the mode tracker puts in front.
+  const tokensNeeded = Math.ceil((longest + 200) / 3);
+
+  const wrapper = JSON.parse(
+    fs.readFileSync(path.join(HOOKS, 'claude-codex-hooks.json'), 'utf8'),
+  );
+  for (const [event, groups] of Object.entries(wrapper.hooks)) {
+    for (const group of groups) {
+      for (const hook of group.hooks) {
+        assert.ok(Number.isInteger(hook.additionalContextLimit), event);
+        assert.ok(
+          hook.additionalContextLimit >= tokensNeeded,
+          `${event}: limit ${hook.additionalContextLimit} is below the ${tokensNeeded} tokens the contract may need`,
+        );
+      }
     }
   }
 });

@@ -102,6 +102,10 @@ CURSOR_SHARED_INVARIANTS: tuple[str, ...] = (
     "the change as if a different author wrote it",
     "the `boffin:` prefix is the machine-readable key",
     "`.boffin-trace-off`",
+    "a wrong id is worse than `-`",
+    "name every producer or caller that reaches it",
+    "A check proves a change only if it could fail",
+    "`unchanged` holds only against outputs pinned before the first edit",
 )
 
 # The two glob-scoped Cursor rules exist only to route a language family to its
@@ -115,7 +119,7 @@ CURSOR_LANGUAGE_ROUTES: tuple[tuple[Path, str], ...] = (
 # (read by the Claude and Codex plugins) and the OpenCode skill/command templates
 # in lib/opencode-templates.js. The two intentionally differ on host paths -- the
 # repo skills read AGENTS.md at the plugin root, the OpenCode templates vend the
-# canon at .boffin/AGENTS.md -- so they are gated on shared activation wording,
+# canon at .boffin/CONTRACT.md -- so they are gated on shared activation wording,
 # not on identical bytes. The safety floor itself stays gated upstream in AGENTS.md
 # (see CURSOR_SHARED_INVARIANTS), which both surfaces route to.
 OPENCODE_TEMPLATES_PATH = Path("lib/opencode-templates.js")
@@ -138,7 +142,7 @@ SKILL_ACTIVATION_INVARIANTS: tuple[str, ...] = (
 # The deliberate path divergence: the OpenCode templates must vend the canon and
 # packs from the project install root rather than the plugin root.
 OPENCODE_INSTALL_ROOT_TOKENS: tuple[str, ...] = (
-    ".boffin/AGENTS.md",
+    ".boffin/CONTRACT.md",
     ".boffin/packs/",
 )
 

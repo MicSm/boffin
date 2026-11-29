@@ -80,3 +80,21 @@ test('managed paths use normalized POSIX separators and safe namespaces', () => 
     /unmanaged path/,
   );
 });
+
+test('opencode managed paths name the break pass files and both contract paths exactly', () => {
+  for (const managed of [
+    '.opencode/commands/boffin-break.md',
+    '.opencode/agents/boffin-breaker.md',
+    '.boffin/CONTRACT.md',
+    '.boffin/AGENTS.md',
+  ]) {
+    assert.equal(validateOpenCodeManagedPath(managed), managed);
+  }
+  for (const unmanaged of [
+    '.opencode/agents/other.md',
+    '.opencode/commands/other.md',
+    '.boffin/CLAUDE.md',
+  ]) {
+    assert.throws(() => validateOpenCodeManagedPath(unmanaged), /unmanaged path/);
+  }
+});

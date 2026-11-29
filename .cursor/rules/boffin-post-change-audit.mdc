@@ -14,7 +14,8 @@ alwaysApply: true
   every in-scope stage; a stage with no row is an incomplete audit, not a clean
   file.
 - Confirm every ledger row is `done` or `skip`, that each `skip` carries a
-  reason, and that no row recorded as `todo` was downgraded to `skip:clean`.
+  reason, that each `done` names a check that could fail, and that no row
+  recorded as `todo` was downgraded to `skip:clean`.
 - Confirm every fix named in Pass 1 reasoning has its own ledger row; a fix
   discussed but left unrecorded is an incomplete audit.
 - If a change touches ownership, lifecycle, completion semantics,
@@ -26,7 +27,7 @@ alwaysApply: true
 
 ## After any code edit
 
-- MUST verify the edit with an external check (the narrowest test or lint that proves it), not by re-reading your own reasoning or the diff alone.
+- MUST verify the edit with an external check (the narrowest test or lint that proves it), not by re-reading your own reasoning or the diff alone. A check proves a change only if it could fail: it fails on the old code, or it feeds the changed path the input most likely to break what the change assumes. A suite that was green before the edit says nothing about inputs it does not contain; `unchanged` holds only against outputs pinned before the first edit.
 - MUST review the change as if a different author wrote it: read the final file region, not only the diff, and ask what a fresh reviewer would flag.
 - MUST re-read the relevant loaded leaf pack(s) and confirm no `## EXCLUDES` pattern was introduced and no earlier-stage (S00-S03) invariant was weakened to satisfy a later-stage (S04-S06) cleanup goal.
 - MUST NOT silently drop a ledger finding: it ends as `done` (with its check) or `skip:<reason>`.

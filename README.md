@@ -100,8 +100,8 @@ npx boffinit opencode
 ```
 
 Then open the project in OpenCode. Always-on guidance lands via
-`opencode.json` -> `.boffin/AGENTS.md`. On demand: `/boffin`,
-`/boffin-review`, or the `boffin` / `boffin-review` skills.
+`opencode.json` -> `.boffin/CONTRACT.md`. On demand: `/boffin`,
+`/boffin-review`, `/boffin-break`, or the `boffin` / `boffin-review` skills.
 
 Install details, commands, and troubleshooting:
 **[OpenCode delivery](docs/opencode.md)**.

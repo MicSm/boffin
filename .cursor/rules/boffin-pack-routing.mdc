@@ -28,19 +28,23 @@ one row per finding:
 `path | stage | status | id | kernel | anchor | check`
 
 Columns: `path` the file touched; `stage` the S00-S06 stage; `status` `todo`,
-`done`, or `skip`; `id` the kernel id; `kernel` what it requires in one phrase;
-`anchor` the concrete code location the finding rests on; `check` the test or
-lint that proves it.
+`done`, or `skip`; `id` the loaded K or X entry the row rests on, or `-` when it
+rests on none; `kernel` what that entry, or for a `-` row the stage, requires in
+one phrase; `anchor` the concrete code location the finding rests on; `check`
+the test or lint that proves it.
 
 - `status` is one of `todo`, `done`, `skip`, and every `skip` carries a reason.
 - Record every fix you name while auditing as its own row with all fields
   filled, and resolve it as `done` or `skip:<reason>`; never leave a fix you
   mentioned in reasoning off the ledger.
+- Cite an `id` only for an entry you read that shaped the row; never invent one
+  to fill the column -- a wrong id is worse than `-`.
 - `skip:clean` means Pass 1 found nothing on that stage; every in-scope stage
   still gets a row, never an omitted one.
 - A finding you deliberately will not act on is `skip:<reason>` whose reason
-  names the blocking kernel (for example, keeping a genuine special case instead
-  of flattening it), never `skip:clean`.
+  names what blocks it -- a kernel, an invariant, or a missing proof (for
+  example, keeping a genuine special case instead of flattening it) -- never
+  `skip:clean`.
 - A row recorded as `todo` resolves only to `done` (with its check) or
   `skip:<reason>`; never downgrade a `todo` to `skip:clean`.
 
@@ -55,6 +59,11 @@ Minimalism still governs what you ADD (no speculative abstractions, no
 unrequested files, prefer the simplest correct change), but it never licenses
 dropping a stage, a trust-boundary validation, data-loss prevention, security,
 or accessibility. Non-trivial logic leaves one minimal runnable check behind.
+
+Removing is a claim too. Before you delete a guard, a fallback, a special case,
+or an error path, or shrink a buffer or tighten a bound or a tolerance, name
+every producer or caller that reaches it and the worst case each can deliver.
+If you cannot enumerate them, leave it in place (in a ledger: `skip:unproven`).
 
 ## Stage Pipeline
 
@@ -102,5 +111,5 @@ After loading leaves:
 - The 3-5 entry budget is the dose you materially apply in a focused coding change; it is not a cap on the stage-walk. Always walk every loaded stage first, then settle on the 3-5 entries you act on. In review mode, cite every stage where a real finding exists rather than truncating to 3-5.
 - Use stage order, not signal strength, to decide which loaded entries get checked first.
 - Reference guidance by `pack/scope`; use namespaced ids only when compact pairing helps.
-- Apply guidance semantically; never paste kernel prose, pack vocabulary, or kernel ids verbatim into code or comments.
+- Apply guidance semantically; never paste kernel prose, pack vocabulary, or kernel ids verbatim into code, comments, or commit messages.
 - When a loaded kernel actually changed a code decision (not a stylistic rewrite of already-correct code), leave one `boffin:` comment-trace mark at that site as described in the post-change audit rule: keep the `boffin:` prefix (the machine-readable key), write the clause in the code's own words with no kernel id, favor the judgment verb (kept/refused/cut), and emit nothing when `.boffin-trace-off` exists at the repo root.
