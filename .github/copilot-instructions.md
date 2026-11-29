@@ -26,19 +26,23 @@ one row per finding:
 `path | stage | status | id | kernel | anchor | check`
 
 Columns: `path` the file touched; `stage` the S00-S06 stage; `status` `todo`,
-`done`, or `skip`; `id` the kernel id; `kernel` what it requires in one phrase;
-`anchor` the concrete code location the finding rests on; `check` the test or
-lint that proves it.
+`done`, or `skip`; `id` the loaded K or X entry the row rests on, or `-` when it
+rests on none; `kernel` what that entry, or for a `-` row the stage, requires in
+one phrase; `anchor` the concrete code location the finding rests on; `check`
+the test or lint that proves it.
 
 - `status` is one of `todo`, `done`, `skip`, and every `skip` carries a reason.
 - Record every fix you name while auditing as its own row with all fields
   filled, and resolve it as `done` or `skip:<reason>`; never leave a fix you
   mentioned in reasoning off the ledger.
+- Cite an `id` only for an entry you read that shaped the row; never invent one
+  to fill the column -- a wrong id is worse than `-`.
 - `skip:clean` means Pass 1 found nothing on that stage; every in-scope stage
   still gets a row, never an omitted one.
 - A finding you deliberately will not act on is `skip:<reason>` whose reason
-  names the blocking kernel (for example, keeping a genuine special case instead
-  of flattening it), never `skip:clean`.
+  names what blocks it -- a kernel, an invariant, or a missing proof (for
+  example, keeping a genuine special case instead of flattening it) -- never
+  `skip:clean`.
 - A row recorded as `todo` resolves only to `done` (with its check) or
   `skip:<reason>`; never downgrade a `todo` to `skip:clean`.
 
@@ -53,6 +57,11 @@ Minimalism still governs what you ADD (no speculative abstractions, no
 unrequested files, prefer the simplest correct change), but it never licenses
 dropping a stage, a trust-boundary validation, data-loss prevention, security,
 or accessibility. Non-trivial logic leaves one minimal runnable check behind.
+
+Removing is a claim too. Before you delete a guard, a fallback, a special case,
+or an error path, or shrink a buffer or tighten a bound or a tolerance, name
+every producer or caller that reaches it and the worst case each can deliver.
+If you cannot enumerate them, leave it in place (in a ledger: `skip:unproven`).
 
 ## Stage Pipeline
 
@@ -112,9 +121,9 @@ When a task touches code:
    pre-selection bypasses routing and narrows the dose before the code is read.
 10. Apply the guidance semantically: translate each kernel into what the code
     concretely does. Never paste kernel prose, pack vocabulary, or kernel ids
-    verbatim into code or comments -- the one sanctioned in-code trace is a
-    `boffin:` mark whose clause is the code's own words (see "After any code
-    edit" for when to leave one).
+    verbatim into code, comments, or commit messages -- the one sanctioned
+    in-code trace is a `boffin:` mark whose clause is the code's own words (see
+    "After any code edit" for when to leave one).
 
 ## Pre-Flight Review
 
@@ -125,7 +134,8 @@ When a task touches code:
 - For a refactor/review task, confirm the Pass 1 ledger lists a row for every
   in-scope stage; a stage with no row is an incomplete audit, not a clean file.
 - Confirm every ledger row is `done` or `skip`, that each `skip` carries a
-  reason, and that no row recorded as `todo` was downgraded to `skip:clean`.
+  reason, that each `done` names a check that could fail, and that no row
+  recorded as `todo` was downgraded to `skip:clean`.
 - Confirm every fix named in Pass 1 reasoning has its own ledger row; a fix
   discussed but left unrecorded is an incomplete audit.
 - If a change touches ownership, lifecycle, completion semantics,
@@ -138,7 +148,11 @@ When a task touches code:
 After any code edit:
 
 - Verify the edit with an external check (the narrowest test or lint that proves
-  it), not by re-reading your own reasoning or the diff alone.
+  it), not by re-reading your own reasoning or the diff alone. A check proves a
+  change only if it could fail: it fails on the old code, or it feeds the
+  changed path the input most likely to break what the change assumes. A suite
+  that was green before the edit says nothing about inputs it does not contain;
+  `unchanged` holds only against outputs pinned before the first edit.
 - Review the change as if a different author wrote it: read the final file
   region, not only the diff, and ask what a fresh reviewer would flag.
 - Re-read the relevant leaf pack(s); confirm no `## EXCLUDES` pattern was

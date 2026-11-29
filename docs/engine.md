@@ -107,6 +107,17 @@ narrowest proving check, and resolves the row as done or as an explicit reasoned
 skip. A named finding cannot silently disappear, and the task does not finish
 with unresolved rows.
 
+Two proof rules apply to every edit. A check counts only if it could fail: it
+fails on the old code, or it feeds the changed path the input most likely to
+break what the change assumes; a suite that was already green says nothing
+about inputs it does not contain. And removing is a claim: before deleting a
+guard, a fallback, a special case, or an error path, or shrinking a buffer or
+tightening a bound or a tolerance, the agent names every producer or caller
+that reaches it, or leaves it in place.
+
+The ledger's `id` column may be `-` when a finding rests on no loaded entry.
+Agents are told not to invent an id to fill the column.
+
 This distinction matters: a small requested fix should not become a file-wide
 cleanup, while a broad review should not stop at the first attractive edit.
 
@@ -137,9 +148,10 @@ The launch delivery paths are:
   the shared Boffin skills and hooks.
 - **Codex:** the Codex plugin reuses the same shared skills and hook runtime.
 - **OpenCode:** `npx boffinit opencode` vendors the same packs under
-  `.boffin/packs/`, writes always-on guidance to `.boffin/AGENTS.md` via
-  `opencode.json` `instructions`, and emits OpenCode-native skills/commands
-  under `.opencode/`. See **[docs/opencode.md](opencode.md)**.
+  `.boffin/packs/`, writes always-on guidance to `.boffin/CONTRACT.md` via
+  `opencode.json` `instructions`, and emits OpenCode-native skills, commands,
+  and the `boffin-breaker` subagent under `.opencode/`. See
+  **[docs/opencode.md](opencode.md)**.
 
 The npm installer (Cursor + OpenCode) and the Claude/Codex plugin surfaces are
 separate delivery paths. They share the same guidance; one is not packaged

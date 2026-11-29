@@ -7,6 +7,68 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
+Sharper proof rules in the contract, and an independent break pass on OpenCode.
+
+### Added
+
+- OpenCode: `/boffin-break` and the `boffin-breaker` subagent. The breaker
+  starts in a fresh context, reads the current change, and tries to make it
+  fail by running an input the existing tests do not contain. It is denied the
+  edit tools and answers with a reproducer or with what it tried.
+- Contract: removing is a claim. Before an agent deletes a guard, a fallback, a
+  special case, or an error path, or shrinks a buffer or tightens a bound or a
+  tolerance, it names every producer or caller that reaches it and the worst
+  case each can deliver; otherwise the thing stays (`skip:unproven`).
+- Contract: a check proves a change only if it could fail. A suite that was
+  green before the edit says nothing about inputs it does not contain, and
+  `unchanged` holds only against outputs pinned before the first edit.
+
+### Changed
+
+- The ledger `id` may be `-` when a row rests on no loaded entry. Agents are
+  told not to invent an id to fill the column: a wrong id is worse than `-`.
+- A `skip` reason names what blocks the finding: a kernel, an invariant, or a
+  missing proof.
+- Kernel ids and pack vocabulary stay out of commit messages as well as code
+  and comments.
+- OpenCode: the installed contract is now `.boffin/CONTRACT.md`, and
+  `opencode.json` points at that path. OpenCode also loads every `AGENTS.md`
+  between a file the agent reads and the workspace root, so under the old name
+  `.boffin/AGENTS.md` the first read inside `.boffin/` could load the contract a
+  second time. The `boffin` and `boffin-review` skills no longer ask the agent
+  to re-read a contract that is already in its instructions.
+
+### Fixed
+
+- OpenCode `/boffin <profile>`: the command template repeated its argument
+  placeholder, so `/boffin max` could be read as an instruction about the word
+  `max` and leave the profile at `full`. The argument now appears once, and the
+  command description is valid strict YAML.
+- Claude Code plugin: the hooks sent the whole contract as hook context, but
+  Claude Code replaces hook context longer than 10,000 characters with a file
+  path and a 2,000-character preview, and the contract is longer than that.
+  The hooks now send a short notice that names the contract file and tells the
+  agent to read it completely before code work.
+- Codex plugin: the contract is longer than Codex's default limit for hook
+  context (about 2,500 tokens), above which Codex passes a shortened preview.
+  The hooks now set `additionalContextLimit` so the whole contract is passed.
+
+### Upgrade notes
+
+- `npx boffinit opencode update` adds `.opencode/agents/boffin-breaker.md` and
+  `.opencode/commands/boffin-break.md`. Update or uninstall such an
+  installation with boffinit 1.1.0 or newer: 1.0.x rejects a manifest that
+  lists the new files.
+- The same update moves the contract to `.boffin/CONTRACT.md`: it removes
+  `.boffin/AGENTS.md` and replaces its `opencode.json` entry with the new path
+  in the same position. `opencode.jsonc` is never edited; if your project uses
+  it, replace the entry there by hand (boffinit prints a note).
+- Codex: the plugin's hooks changed, and Codex skips changed hooks until you
+  review and trust them again. Run `/hooks` once after updating.
+- Pack content and signatures are unchanged.
+
 ## [1.0.1] - 2026-08-23
 
 Patch release. The 1.0.0 routing contract is unchanged; this tightens the
@@ -100,7 +162,8 @@ routing contract that makes those marks honest.
 - Codex plugin surfaces.
 - Shared packs, hooks, and skills for the supported hosts.
 
-[Unreleased]: https://github.com/MicSm/boffin/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/MicSm/boffin/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/MicSm/boffin/releases/tag/v1.1.0
 [1.0.1]: https://github.com/MicSm/boffin/releases/tag/v1.0.1
 [1.0.0]: https://github.com/MicSm/boffin/releases/tag/v1.0.0
 [0.3.3]: https://github.com/MicSm/boffin/releases/tag/v0.3.3
